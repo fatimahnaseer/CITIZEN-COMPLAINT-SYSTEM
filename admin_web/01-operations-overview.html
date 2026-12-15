@@ -1,0 +1,108 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Operations overview | Citizen Complaint System</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="assets/css/punjab-theme.css" rel="stylesheet">
+</head>
+<body>
+<div id="app-shell">
+  <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-3">
+    <div class="d-flex gap-2 flex-wrap">
+      <select id="overviewDeptFilter" class="form-select form-select-sm" style="width:auto;">
+        <option value="all">All Departments &amp; Societies</option>
+        <option value="roads">Roads &amp; Infrastructure (Sample)</option>
+        <option value="waste">Punjab Waste Management (Sample)</option>
+        <option value="wasa">WASA Water &amp; Sanitation (Sample)</option>
+      </select>
+      <a href="02-complaint-queue.html" class="btn btn-sm btn-punjab"><i class="bi bi-inbox me-1"></i>Open Queue</a>
+    </div>
+    <button id="exportOverviewBtn" class="btn btn-sm btn-punjab-gold"><i class="bi bi-download me-1"></i>Export Summary CSV</button>
+  </div>
+
+  <div class="row g-3 mb-4">
+    <div class="col-sm-6 col-xl-3"><div class="punjab-card p-3"><div class="text-muted small fw-semibold">Total complaints</div><div class="kpi-value" id="kpiTotal">--</div><div class="small text-muted">Excludes restricted safety reports</div></div></div>
+    <div class="col-sm-6 col-xl-3"><div class="punjab-card p-3"><div class="text-muted small fw-semibold">Under review</div><div class="kpi-value" id="kpiReview">--</div><div class="small text-warning-emphasis">Awaiting triage / assignment</div></div></div>
+    <div class="col-sm-6 col-xl-3"><div class="punjab-card p-3"><div class="text-muted small fw-semibold">Resolved this month</div><div class="kpi-value" id="kpiResolved">--</div><div class="small text-success">Verified by field &amp; staff</div></div></div>
+    <div class="col-sm-6 col-xl-3"><div class="punjab-card p-3"><div class="text-muted small fw-semibold">Overdue</div><div class="kpi-value text-danger" id="kpiOverdue">--</div><div class="small text-muted">Requires escalation</div></div></div>
+  </div>
+
+  <div class="row g-3">
+    <div class="col-lg-6">
+      <div class="punjab-card p-3 h-100">
+        <h2 class="h6 fw-bold mb-3">Category distribution</h2>
+        <div id="categoryBars" class="vstack gap-3"></div>
+      </div>
+    </div>
+    <div class="col-lg-6">
+      <div class="punjab-card p-3 h-100">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h2 class="h6 fw-bold mb-0">Recent activity</h2>
+          <a href="02-complaint-queue.html" class="small text-decoration-none">View all</a>
+        </div>
+        <div id="recentComplaintsList" class="list-group list-group-flush"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="assets/js/config.js"></script>
+<script src="assets/js/mock-data.js"></script>
+<script src="assets/js/api.js"></script>
+<script src="assets/js/layout.js"></script>
+<script>
+  PunjabLayout.init({
+    activeFile: "01-operations-overview.html",
+    title: "Operations overview",
+    subtitle: "All departments â€¢ Government / housing society"
+  });
+
+  async function loadOverview() {
+    const res = await PunjabApi.request("/complaints/analytics/", {}, PunjabMockDataFix());
+    const data = res.data;
+    document.getElementById("kpiTotal").textContent = (data.total_complaints ?? 0).toLocaleString();
+    document.getElementById("kpiReview").textContent = (data.under_review ?? 0).toLocaleString();
+    document.getElementById("kpiResolved").textContent = (data.resolved_month ?? data.resolved ?? 0).toLocaleString();
+    document.getElementById("kpiOverdue").textContent = (data.overdue ?? 27).toLocaleString();
+
+    const cats = window.PUNJAB_MOCK_DATA.analytics.by_category;
+    document.getElementById("categoryBars").innerHTML = cats.map(c => `
+      <div>
+        <div class="d-flex justify-content-between small mb-1">
+          <span class="fw-semibold">${c.category}</span>
+          <span class="text-muted">${c.count} (${c.pct}%)</span>
+        </div>
+        <div class="progress" style="height: 8px;">
+          <div class="progress-bar bg-success" style="width:${c.pct}%"></div>
+        </div>
+      </div>`).join("");
+
+    const cRes = await PunjabApi.request("/complaints/", {}, { results: window.PUNJAB_MOCK_DATA.complaints });
+    const list = (cRes.data.results || cRes.data || []).slice(0, 4);
+    document.getElementById("recentComplaintsList").innerHTML = list.map(c => `
+      <a href="03-complaint-detail.html?ref=${encodeURIComponent(c.reference)}" class="list-group-item list-group-item-action px-0">
+        <div class="d-flex justify-content-between align-items-center">
+          <strong class="small">${c.reference} â€¢ ${c.title}</strong>
+          ${PunjabLayout.statusBadge(c.status)}
+        </div>
+        <div class="small text-muted">${c.ward_name || c.address} â€¢ ${c.department_name || "Unassigned"}</div>
+      </a>`).join("");
+  }
+
+  function PunjabMockDataFix() {
+    return window.PUNJAB_MOCK_DATA.analytics;
+  }
+
+  document.getElementById("exportOverviewBtn").addEventListener("click", () => {
+    const rows = window.PUNJAB_MOCK_DATA.analytics.by_category.map(c => [c.category, c.count, `${c.pct}%`]);
+    PunjabLayout.exportCsv("punjab-operations-summary.csv", ["Category", "Count", "Share"], rows);
+  });
+
+  loadOverview();
+</script>
+</body>
+</html>

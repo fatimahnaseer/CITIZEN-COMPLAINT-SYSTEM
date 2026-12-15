@@ -1,0 +1,69 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Analytics &amp; reports | Citizen Complaint System</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="assets/css/punjab-theme.css" rel="stylesheet">
+</head>
+<body>
+<div id="app-shell">
+  <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+    <div class="d-flex gap-2">
+      <input type="date" class="form-control form-control-sm" value="2026-12-01">
+      <input type="date" class="form-control form-control-sm" value="2026-12-15">
+    </div>
+    <button id="exportAnalyticsBtn" class="btn btn-sm btn-punjab-gold"><i class="bi bi-download me-1"></i>Export CSV Report</button>
+  </div>
+
+  <div class="row g-3">
+    <div class="col-lg-6">
+      <div class="punjab-card p-3 h-100">
+        <h2 class="h6 fw-bold mb-3">Ward Performance Comparison</h2>
+        <div class="table-responsive">
+          <table class="table table-sm small mb-0">
+            <thead class="table-light"><tr><th>Ward / Society</th><th>Open</th><th>Resolved</th><th>Avg Resolution</th></tr></thead>
+            <tbody id="wardPerfBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-6">
+      <div class="punjab-card p-3 h-100">
+        <h2 class="h6 fw-bold mb-2">AI Predictive Insight (Placeholder)</h2>
+        <p class="small text-muted">Advisory recurring pattern detection for Sprint 2/3 planning:</p>
+        <div class="alert alert-light border small mb-0">
+          <strong>Recurring Pattern:</strong> Model Town &amp; Faisal Town show higher road pothole &amp; drainage reports post-rain. Pre-monsoon preventive maintenance recommended.
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="assets/js/config.js"></script>
+<script src="assets/js/mock-data.js"></script>
+<script src="assets/js/api.js"></script>
+<script src="assets/js/layout.js"></script>
+<script>
+  PunjabLayout.init({
+    activeFile: "12-analytics-and-reports.html",
+    title: "Analytics & reports",
+    subtitle: "Historical and sample complaint data â€¢ Excludes restricted safety reports"
+  });
+
+  const wards = window.PUNJAB_MOCK_DATA.analytics.by_ward;
+  document.getElementById("wardPerfBody").innerHTML = wards.map(w => `
+    <tr><td class="fw-semibold">${w.ward}</td><td>${w.open}</td><td class="text-success fw-bold">${w.resolved}</td><td>${w.avgDays} days</td></tr>
+  `).join("");
+
+  document.getElementById("exportAnalyticsBtn").addEventListener("click", () => {
+    const rows = wards.map(w => [w.ward, w.open, w.resolved, `${w.avgDays} days`]);
+    PunjabLayout.exportCsv("punjab-ward-analytics.csv", ["Ward", "Open", "Resolved", "Avg Resolution"], rows);
+  });
+</script>
+</body>
+</html>
