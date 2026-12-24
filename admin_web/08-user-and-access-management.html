@@ -1,0 +1,113 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>User &amp; access management | Citizen Complaint System</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="assets/css/punjab-theme.css" rel="stylesheet">
+</head>
+<body>
+<div id="app-shell">
+  <div class="punjab-card p-3 mb-3">
+    <div class="row g-2 align-items-center">
+      <div class="col-md-5">
+        <input id="userSearch" type="search" class="form-control form-control-sm" placeholder="Search users by name, email or mobile">
+      </div>
+      <div class="col-md-3">
+        <select id="userRoleFilter" class="form-select form-select-sm">
+          <option value="">All Roles</option>
+          <option value="citizen">Citizen</option>
+          <option value="dept_staff">Dept Staff</option>
+          <option value="field_worker">Field Worker</option>
+          <option value="safety_officer">Safety Officer</option>
+          <option value="admin">Admin</option>
+        </select>
+      </div>
+      <div class="col-md-4 text-md-end small text-muted">
+        <i class="bi bi-lock-fill text-success"></i> Passwords &amp; OTPs are never exposed.
+      </div>
+    </div>
+  </div>
+
+  <div class="punjab-card p-3">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle small mb-0">
+        <thead class="table-light">
+          <tr><th>Name</th><th>Email</th><th>Mobile</th><th>Role</th><th>Status</th><th>Action</th></tr>
+        </thead>
+        <tbody id="usersTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="assets/js/config.js"></script>
+<script src="assets/js/mock-data.js"></script>
+<script src="assets/js/api.js"></script>
+<script src="assets/js/layout.js"></script>
+<script>
+  PunjabLayout.init({
+    activeFile: "08-user-and-access-management.html",
+    title: "User & access management",
+    subtitle: "Role-based access â€¢ Account administration"
+  });
+
+  let users = [];
+
+  function renderUsers() {
+    const q = document.getElementById("userSearch").value.toLowerCase();
+    const roleFilter = document.getElementById("userRoleFilter").value;
+    const filtered = users.filter(u => {
+      const text = `${u.full_name} ${u.email} ${u.phone_number}`.toLowerCase();
+      return (!q || text.includes(q)) && (!roleFilter || u.role === roleFilter);
+    });
+
+    document.getElementById("usersTableBody").innerHTML = filtered.map((u, idx) => `
+      <tr>
+        <td class="fw-semibold">${u.full_name || u.username}</td>
+        <td>${u.email}</td>
+        <td>${u.phone_number || "-"}</td>
+        <td>
+          <select class="form-select form-select-sm" onchange="updateUserRole(${u.id}, this.value)">
+            ${["citizen", "field_worker", "dept_staff", "safety_officer", "admin"].map(r => `<option value="${r}" ${u.role === r ? "selected" : ""}>${r}</option>`).join("")}
+          </select>
+        </td>
+        <td><span class="badge ${u.is_active ? "bg-success" : "bg-secondary"}">${u.is_active ? "Active" : "Deactivated"}</span></td>
+        <td>
+          <button class="btn btn-sm btn-outline-secondary" onclick="toggleUserActive(${u.id}, ${!u.is_active})">
+            ${u.is_active ? "Deactivate" : "Activate"}
+          </button>
+        </td>
+      </tr>`).join("");
+  }
+
+  async function updateUserRole(userId, newRole) {
+    await PunjabApi.request(`/auth/users/${userId}/`, { method: "PATCH", body: JSON.stringify({ role: newRole }) }, {});
+    const target = users.find(u => u.id === userId);
+    if (target) target.role = newRole;
+    PunjabLayout.showToast(`Updated role to ${newRole}.`);
+  }
+
+  async function toggleUserActive(userId, nextState) {
+    await PunjabApi.request(`/auth/users/${userId}/`, { method: "PATCH", body: JSON.stringify({ is_active: nextState }) }, {});
+    const target = users.find(u => u.id === userId);
+    if (target) target.is_active = nextState;
+    renderUsers();
+    PunjabLayout.showToast(`Account ${nextState ? "activated" : "deactivated"}.`);
+  }
+
+  async function loadUsers() {
+    const res = await PunjabApi.request("/auth/users/", {}, { results: window.PUNJAB_MOCK_DATA.users });
+    users = res.data.results || res.data || [];
+    renderUsers();
+  }
+
+  document.getElementById("userSearch").addEventListener("input", renderUsers);
+  document.getElementById("userRoleFilter").addEventListener("change", renderUsers);
+  loadUsers();
+</script>
+</body>
+</html>

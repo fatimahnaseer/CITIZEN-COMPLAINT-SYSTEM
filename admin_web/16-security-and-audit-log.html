@@ -1,0 +1,75 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Security &amp; audit log | Citizen Complaint System</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="assets/css/punjab-theme.css" rel="stylesheet">
+</head>
+<body>
+<div id="app-shell">
+  <div class="row g-3 mb-3">
+    <div class="col-md-4"><div class="punjab-card p-3 small"><i class="bi bi-key-fill text-success me-1"></i><strong>Credential Hygiene:</strong> Passwords and OTPs are never logged or exposed.</div></div>
+    <div class="col-md-4"><div class="punjab-card p-3 small"><i class="bi bi-shield-lock-fill text-success me-1"></i><strong>Women Safety Isolation:</strong> Access restricted to Safety Officers &amp; Admins.</div></div>
+    <div class="col-md-4"><div class="punjab-card p-3 small"><i class="bi bi-check-circle-fill text-success me-1"></i><strong>System Controls:</strong> RBAC, Token Auth, HTTPS &amp; audit trails.</div></div>
+  </div>
+
+  <div class="punjab-card p-3">
+    <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+      <input id="auditSearch" type="search" class="form-control form-control-sm" style="max-width:320px;" placeholder="Filter audit events (e.g. sign_in, role, safety)">
+      <button id="exportAuditBtn" class="btn btn-sm btn-punjab-gold"><i class="bi bi-download me-1"></i>Export Audit Log</button>
+    </div>
+    <div class="table-responsive">
+      <table class="table table-sm table-hover small mb-0">
+        <thead class="table-light"><tr><th>Timestamp</th><th>Actor</th><th>Action</th><th>Target</th><th>Detail</th></tr></thead>
+        <tbody id="auditTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="assets/js/config.js"></script>
+<script src="assets/js/mock-data.js"></script>
+<script src="assets/js/api.js"></script>
+<script src="assets/js/layout.js"></script>
+<script>
+  PunjabLayout.init({
+    activeFile: "16-security-and-audit-log.html",
+    title: "Security & audit log",
+    subtitle: "Account actions â€¢ Status history â€¢ Restricted access"
+  });
+
+  let logs = [];
+
+  function renderLogs() {
+    const q = document.getElementById("auditSearch").value.toLowerCase();
+    const filtered = logs.filter(l => `${l.actor_name} ${l.action} ${l.detail}`.toLowerCase().includes(q));
+    document.getElementById("auditTableBody").innerHTML = filtered.map(l => `
+      <tr>
+        <td class="text-muted">${(l.created_at || "").replace("T", " ").slice(0, 19)}</td>
+        <td>${l.actor_name}</td>
+        <td><span class="badge bg-light text-dark border">${l.action}</span></td>
+        <td>${l.target_type} ${l.target_id || ""}</td>
+        <td>${l.detail}</td>
+      </tr>`).join("");
+  }
+
+  async function loadLogs() {
+    const res = await PunjabApi.request("/notifications/audit-logs/", {}, { results: window.PUNJAB_MOCK_DATA.auditLogs });
+    logs = res.data.results || res.data || [];
+    renderLogs();
+  }
+
+  document.getElementById("auditSearch").addEventListener("input", renderLogs);
+  document.getElementById("exportAuditBtn").addEventListener("click", () => {
+    const rows = logs.map(l => [l.created_at, l.actor_name, l.action, `${l.target_type}:${l.target_id}`, l.detail]);
+    PunjabLayout.exportCsv("security-audit-log.csv", ["Timestamp", "Actor", "Action", "Target", "Detail"], rows);
+  });
+
+  loadLogs();
+</script>
+</body>
+</html>
