@@ -1,0 +1,228 @@
+﻿/* ============================================================================
+ * Citizen Complaint System â€” Approved Figma Design Tokens & Bootstrap Theme
+ * ============================================================================ */
+:root {
+  --punjab-green: #08613f;
+  --punjab-deep: #06452f;
+  --punjab-gold: #d6ab4a;
+  --punjab-bg: #f4f7f4;
+  --punjab-ink: #1c2b23;
+  --punjab-muted: #68766e;
+  --punjab-line: #dfe7e0;
+  --punjab-white: #ffffff;
+}
+
+body {
+  background-color: var(--punjab-bg);
+  color: var(--punjab-ink);
+  font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+.app-shell {
+  display: flex;
+  min-height: 100vh;
+}
+
+/* Sidebar */
+.punjab-sidebar {
+  width: 265px;
+  background-color: var(--punjab-deep);
+  color: #ffffff;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 1.25rem 0.9rem;
+}
+
+.punjab-brand {
+  font-size: 1.35rem;
+  font-weight: 800;
+  letter-spacing: 1px;
+  line-height: 1.1;
+  padding: 0 0.65rem;
+}
+
+.punjab-brand small {
+  display: block;
+  font-size: 0.62rem;
+  letter-spacing: 2px;
+  color: #dbe8df;
+  margin-top: 4px;
+}
+
+.sidebar-section-title {
+  margin: 1.5rem 0.65rem 0.5rem;
+  font-size: 0.65rem;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+  color: #a8c4b2;
+  text-transform: uppercase;
+}
+
+.punjab-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.punjab-nav a {
+  color: #e4eee7;
+  text-decoration: none;
+  padding: 0.55rem 0.75rem;
+  border-radius: 8px;
+  font-size: 0.84rem;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  transition: background-color 0.15s ease;
+}
+
+.punjab-nav a:hover {
+  background-color: #16724e;
+  color: #ffffff;
+}
+
+.punjab-nav a.active {
+  background-color: var(--punjab-green);
+  border-left: 3px solid var(--punjab-gold);
+  color: #ffffff;
+  font-weight: 700;
+}
+
+/* Main Content Area */
+.app-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.punjab-topbar {
+  background-color: var(--punjab-white);
+  border-bottom: 1px solid var(--punjab-line);
+  padding: 0.85rem 1.75rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.punjab-content {
+  padding: 1.75rem;
+  max-width: 1460px;
+  width: 100%;
+  margin: 0 auto;
+  flex: 1;
+}
+
+.page-title {
+  color: var(--punjab-deep);
+  font-weight: 800;
+  font-size: 1.65rem;
+  margin-bottom: 0.2rem;
+}
+
+.page-subtitle {
+  color: var(--punjab-muted);
+  font-size: 0.92rem;
+  margin-bottom: 1.25rem;
+}
+
+/* Cards & Buttons */
+.punjab-card {
+  background: var(--punjab-white);
+  border: 1px solid var(--punjab-line);
+  border-radius: 14px;
+  box-shadow: 0 2px 6px rgba(6, 69, 47, 0.03);
+}
+
+.kpi-value {
+  font-size: 1.9rem;
+  font-weight: 800;
+  color: var(--punjab-green);
+}
+
+.btn-punjab {
+  background-color: var(--punjab-green);
+  border-color: var(--punjab-green);
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.btn-punjab:hover {
+  background-color: var(--punjab-deep);
+  border-color: var(--punjab-deep);
+  color: #ffffff;
+}
+
+.btn-punjab-gold {
+  background-color: var(--punjab-gold);
+  border-color: var(--punjab-gold);
+  color: #17251d;
+  font-weight: 700;
+}
+
+.btn-punjab-gold:hover {
+  background-color: #c29839;
+  border-color: #c29839;
+  color: #17251d;
+}
+
+.badge-punjab-soft {
+  background-color: #e6f2ec;
+  color: var(--punjab-deep);
+  font-weight: 600;
+}
+
+.map-canvas-mock {
+  background: linear-gradient(135deg, #eaf2ec 0%, #dce9e0 100%);
+  border: 1px dashed #9cb8a5;
+  border-radius: 12px;
+  min-height: 290px;
+  position: relative;
+  overflow: hidden;
+}
+
+.map-pin {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  background: var(--punjab-green);
+  color: #fff;
+  border: 2px solid #fff;
+  border-radius: 999px;
+  padding: 0.25rem 0.65rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.16);
+  cursor: pointer;
+}
+
+.map-pin.high {
+  background: #b02a37;
+}
+
+.map-pin.gold {
+  background: var(--punjab-gold);
+  color: #17251d;
+}
+
+.punjab-footer {
+  border-top: 1px solid var(--punjab-line);
+  padding: 1rem 1.75rem;
+  font-size: 0.72rem;
+  letter-spacing: 0.8px;
+  color: var(--punjab-muted);
+  text-transform: uppercase;
+  background-color: #fbfdfb;
+}
+
+@media (max-width: 991.98px) {
+  .punjab-sidebar {
+    display: none;
+  }
+  .punjab-content {
+    padding: 1rem;
+  }
+}
