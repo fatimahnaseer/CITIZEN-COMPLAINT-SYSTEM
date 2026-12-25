@@ -85,10 +85,3 @@ flutter run
 
 ---
 
-## Team Division (4 Developers + Jira + GitHub)
-
-See [`docs/JIRA_AND_GIT_WORKFLOW.md`](docs/JIRA_AND_GIT_WORKFLOW.md) for the complete 4-developer Jira board, branch naming (`feature/ccs-101-...`), and Pull Request checklist:
-- **Developer 1 (Mobile Auth & Onboarding):** Flutter welcome, registration 3-step wizard, test CNIC/OTP, privacy consent, profile, forgot password.
-- **Developer 2 (Mobile Complaints & Citizen Services):** Flutter home, categories, 4-step complaint wizard, drafts, tracking, notifications, private women's safety, AI assistant placeholder.
-- **Developer 3 (Admin Web Portal):** All 16 Bootstrap admin screens, reusable layout/sidebar/topbar, client-side validation, filtering, CSV export, API integration.
-- **Developer 4 (Backend & PostgreSQL):** Django apps (`accounts`, `complaints`, `departments`, `notifications`, `ai_placeholders`), RBAC & privacy rules, PostgreSQL schema, seed commands, unit tests.
