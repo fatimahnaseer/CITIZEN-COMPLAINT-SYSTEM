@@ -6,7 +6,8 @@ import '../core/utils/validators.dart';
 import '../state/app_state.dart';
 import '../widgets/punjab_app_bar.dart';
 
-/// Screen 2 of 22: Sign in (Mobile number or email + password).
+/// Screen 2: Sign in with mobile-only role selector (Citizen or Ward Guard).
+/// Web-only roles (admin, dept_staff, safety_officer) are directed to the Web Portal.
 class SignInScreen extends StatefulWidget {
   const SignInScreen({super.key});
 
@@ -18,6 +19,7 @@ class _SignInScreenState extends State<SignInScreen> {
   final _formKey = GlobalKey<FormState>();
   final _identifierController = TextEditingController(text: 'ayesha.khan@example.pk');
   final _passwordController = TextEditingController(text: 'Citizen@123');
+  String _selectedRole = 'citizen';
   bool _rememberMe = true;
   bool _obscurePassword = true;
   bool _submitting = false;
@@ -29,6 +31,19 @@ class _SignInScreenState extends State<SignInScreen> {
     super.dispose();
   }
 
+  void _onRoleChanged(String role) {
+    setState(() {
+      _selectedRole = role;
+      if (role == 'ward_guard') {
+        _identifierController.text = 'worker.ali@punjab-ccs.demo';
+        _passwordController.text = 'Worker@123';
+      } else {
+        _identifierController.text = 'ayesha.khan@example.pk';
+        _passwordController.text = 'Citizen@123';
+      }
+    });
+  }
+
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
     setState(() => _submitting = true);
@@ -36,15 +51,18 @@ class _SignInScreenState extends State<SignInScreen> {
     final user = await appState.authService.signIn(
       _identifierController.text.trim(),
       _passwordController.text,
+      expectedRole: _selectedRole,
     );
     appState.currentUser = user;
     if (!mounted) return;
     setState(() => _submitting = false);
-    Navigator.pushNamedAndRemoveUntil(context, AppRoutes.citizenHome, (_) => false);
+    appState.navigateBasedOnContext(context);
   }
 
   @override
   Widget build(BuildContext context) {
+    final isWardGuard = _selectedRole == 'ward_guard';
+
     return Scaffold(
       appBar: const PunjabAppBar(title: 'Sign in', showNotifications: false),
       body: SafeArea(
@@ -55,23 +73,49 @@ class _SignInScreenState extends State<SignInScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const Text(
-                  'Secure citizen account',
-                  style: TextStyle(fontSize: 24, fontWeight: FontWeight.w800, color: AppTheme.punjabDeepGreen),
+                Text(
+                  isWardGuard ? 'Ward Guard sign in' : 'Secure citizen account',
+                  style: const TextStyle(
+                    fontSize: 24,
+                    fontWeight: FontWeight.w800,
+                    color: AppTheme.punjabDeepGreen,
+                  ),
                 ),
                 const SizedBox(height: 6),
-                const Text(
-                  'Sign in using your registered mobile number or email.',
-                  style: TextStyle(fontSize: 13, color: AppTheme.muted),
+                Text(
+                  isWardGuard
+                      ? 'Sign in with your Ward Guard email/username and password.'
+                      : 'Sign in using your registered mobile number or email.',
+                  style: const TextStyle(fontSize: 13, color: AppTheme.muted),
                 ),
-                const SizedBox(height: 22),
+                const SizedBox(height: 18),
+                SegmentedButton<String>(
+                  segments: const [
+                    ButtonSegment<String>(
+                      value: 'citizen',
+                      label: Text('Citizen'),
+                      icon: Icon(Icons.person_outline),
+                    ),
+                    ButtonSegment<String>(
+                      value: 'ward_guard',
+                      label: Text('Ward Guard'),
+                      icon: Icon(Icons.shield_outlined),
+                    ),
+                  ],
+                  selected: {_selectedRole},
+                  onSelectionChanged: (values) => _onRoleChanged(values.first),
+                ),
+                const SizedBox(height: 18),
                 TextFormField(
                   controller: _identifierController,
-                  decoration: const InputDecoration(
-                    labelText: 'Mobile number or email',
-                    prefixIcon: Icon(Icons.person_outline),
+                  decoration: InputDecoration(
+                    labelText: isWardGuard ? 'Email or username' : 'Mobile number or email',
+                    prefixIcon: const Icon(Icons.person_outline),
                   ),
-                  validator: (v) => Validators.requiredField(v, fieldName: 'Mobile or email'),
+                  validator: (v) => Validators.requiredField(
+                    v,
+                    fieldName: isWardGuard ? 'Email or username' : 'Mobile or email',
+                  ),
                 ),
                 const SizedBox(height: 14),
                 TextFormField(
@@ -109,13 +153,24 @@ class _SignInScreenState extends State<SignInScreen> {
                 const SizedBox(height: 16),
                 FilledButton(
                   onPressed: _submitting ? null : _submit,
-                  child: Text(_submitting ? 'Signing in...' : 'Sign in'),
+                  child: Text(
+                    _submitting
+                        ? 'Signing in...'
+                        : (isWardGuard ? 'Sign in as Ward Guard' : 'Sign in as Citizen'),
+                  ),
                 ),
                 const SizedBox(height: 14),
-                TextButton(
-                  onPressed: () => Navigator.pushNamed(context, AppRoutes.registration),
-                  child: const Text('New citizen? Create an account'),
-                ),
+                if (!isWardGuard)
+                  TextButton(
+                    onPressed: () => Navigator.pushNamed(context, AppRoutes.registration),
+                    child: const Text('New citizen? Create an account'),
+                  )
+                else
+                  const Text(
+                    'Ward Guard accounts are managed by Admin. Staff & Admins use the Web Portal.',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(fontSize: 12, color: AppTheme.muted),
+                  ),
               ],
             ),
           ),
